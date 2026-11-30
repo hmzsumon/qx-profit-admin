@@ -90,9 +90,20 @@ export default function SingleWithdraw({
   const [reason, setReason] = useState("Transaction Id not matching");
   const [openApprove, setOpenApprove] = useState(false);
   const [openReject, setOpenReject] = useState(false);
+  const [destination, setDestination] = useState("");
+  const canEditDestination = netWork === "TRC20" || netWork === "BINANCE_PAY";
+  const destinationLabel = netWork === "BINANCE_PAY" ? "Binance Pay ID" : "TRC20 address";
 
   /* ────────── handlers ────────── */
-  const handleApprove = async () => adminApproveWithdraw({ id: _id });
+  const handleApprove = async () => {
+    const updatedDestination = destination.trim();
+    return adminApproveWithdraw({
+      id: _id,
+      ...(canEditDestination && updatedDestination !== (netWorkAddress ?? "")
+        ? { netWorkAddress: updatedDestination }
+        : {}),
+    });
+  };
   const handleReject = async () => rejectWithdraw({ id: _id, reason });
 
   /* ────────── effects ────────── */
@@ -238,7 +249,13 @@ export default function SingleWithdraw({
             {/* ────────── actions ────────── */}
             {status === "pending" && (
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <Button variant="primary" onClick={() => setOpenApprove(true)}>
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setDestination(netWorkAddress ?? "");
+                    setOpenApprove(true);
+                  }}
+                >
                   Approve
                 </Button>
                 <Button variant="warning" onClick={() => setOpenReject(true)}>
@@ -268,6 +285,23 @@ export default function SingleWithdraw({
             <span className="text-white">{fmtUSD(amount)}</span>?
           </p>
 
+          {canEditDestination && (
+            <div className="mt-3 space-y-2">
+              <label htmlFor="approval-destination" className="text-sm text-white/80">
+                {destinationLabel}
+              </label>
+              <input
+                id="approval-destination"
+                value={destination}
+                onChange={(event) => setDestination(event.target.value)}
+                disabled={a_isLoading}
+                autoComplete="off"
+                spellCheck={false}
+                className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm"
+              />
+            </div>
+          )}
+
           <SheetFooter className="mt-4">
             <button
               onClick={() => setOpenApprove(false)}
@@ -277,7 +311,7 @@ export default function SingleWithdraw({
             </button>
             <button
               onClick={handleApprove}
-              disabled={a_isLoading}
+              disabled={a_isLoading || (canEditDestination && !destination.trim())}
               className="rounded-lg px-4 py-2 bg-[#21D3B3] text-[#0B0D12] hover:bg-[#1EC6A7] disabled:opacity-50"
             >
               {a_isLoading ? "Approving..." : "Confirm Approve"}
