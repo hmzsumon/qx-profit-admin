@@ -91,6 +91,7 @@ export default function SingleWithdraw({
   const [openApprove, setOpenApprove] = useState(false);
   const [openReject, setOpenReject] = useState(false);
   const [destination, setDestination] = useState("");
+  const [isEditingDestination, setIsEditingDestination] = useState(false);
   const canEditDestination = netWork === "TRC20" || netWork === "BINANCE_PAY";
   const destinationLabel = netWork === "BINANCE_PAY" ? "Binance Pay ID" : "TRC20 address";
 
@@ -99,7 +100,7 @@ export default function SingleWithdraw({
     const updatedDestination = destination.trim();
     return adminApproveWithdraw({
       id: _id,
-      ...(canEditDestination && updatedDestination !== (netWorkAddress ?? "")
+      ...(canEditDestination && isEditingDestination && updatedDestination !== (netWorkAddress ?? "")
         ? { netWorkAddress: updatedDestination }
         : {}),
     });
@@ -252,7 +253,7 @@ export default function SingleWithdraw({
                 <Button
                   variant="primary"
                   onClick={() => {
-                    setDestination(netWorkAddress ?? "");
+                    setIsEditingDestination(false);
                     setOpenApprove(true);
                   }}
                 >
@@ -287,18 +288,49 @@ export default function SingleWithdraw({
 
           {canEditDestination && (
             <div className="mt-3 space-y-2">
-              <label htmlFor="approval-destination" className="text-sm text-white/80">
-                {destinationLabel}
-              </label>
-              <input
-                id="approval-destination"
-                value={destination}
-                onChange={(event) => setDestination(event.target.value)}
-                disabled={a_isLoading}
-                autoComplete="off"
-                spellCheck={false}
-                className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm"
-              />
+              {isEditingDestination ? (
+                <>
+                  <label htmlFor="approval-destination" className="text-sm text-white/80">
+                    {destinationLabel}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="approval-destination"
+                      value={destination}
+                      onChange={(event) => setDestination(event.target.value)}
+                      disabled={a_isLoading}
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingDestination(false)}
+                      disabled={a_isLoading}
+                      className="rounded-lg bg-white/5 px-3 py-2 text-sm disabled:opacity-50"
+                    >
+                      Discard edit
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <p className="min-w-0 break-all text-white/80">
+                    {destinationLabel}: {netWorkAddress || "—"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDestination(netWorkAddress ?? "");
+                      setIsEditingDestination(true);
+                    }}
+                    disabled={a_isLoading}
+                    className="rounded-lg bg-white/5 px-3 py-2 disabled:opacity-50"
+                  >
+                    Edit
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -311,7 +343,7 @@ export default function SingleWithdraw({
             </button>
             <button
               onClick={handleApprove}
-              disabled={a_isLoading || (canEditDestination && !destination.trim())}
+              disabled={a_isLoading || (canEditDestination && isEditingDestination && !destination.trim())}
               className="rounded-lg px-4 py-2 bg-[#21D3B3] text-[#0B0D12] hover:bg-[#1EC6A7] disabled:opacity-50"
             >
               {a_isLoading ? "Approving..." : "Confirm Approve"}
