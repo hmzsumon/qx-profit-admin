@@ -1,6 +1,5 @@
 "use client";
 
-import PaymentMethods from "./PaymentMethods";
 import { useEffect, useState } from "react";
 import { Code2, LockKeyhole, ArrowRight, ShieldCheck, RefreshCw } from "lucide-react";
 
@@ -109,11 +108,6 @@ export default function DeveloperPage() {
           </>}
           <p role="status" className="mt-4 text-sm text-amber-200 empty:hidden">{message}</p>
         </div>
-        {token && policy && <PaymentMethods token={token} onExpired={() => {
-          setToken("");
-          setPolicy(null);
-          setMessage("Session expired. Enter your code again.");
-        }}/>}
         <p className="mt-5 text-center text-xs text-slate-400">Private session · Locks after 15 minutes</p>
       </section>
     </main>
