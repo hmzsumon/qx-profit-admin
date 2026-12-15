@@ -25,6 +25,9 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get("sw99_token")?.value;
   const { pathname } = request.nextUrl;
 
+  // Separate developer credential is verified by the API.
+  if (pathname === "/developer") return NextResponse.next();
+
   // Never block API or preflight requests.
   if (pathname.startsWith("/api") || request.method === "OPTIONS") {
     return NextResponse.next();
