@@ -60,6 +60,7 @@ export const NAV_ITEMS: NavItem[] = [
 
     children: [
       { label: "All Deposits", href: "/deposits/all" },
+      { label: "Payment Methods", href: "/deposits/methods" },
       {
         label: "Manual Deposits",
         href: "/deposits/manual",
