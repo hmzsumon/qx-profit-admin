@@ -7,6 +7,7 @@ type PendingBucket = { count: number; amount: number };
 
 export type AdminOverview = {
   users: { total: number; activeTotal: number; todayNew: number };
+  depositsFiltered?: boolean;
   deposits: Record<"today" | "week" | "month" | "lastMonth" | "allTime", Bucket> & {
     pending: PendingBucket;
   };

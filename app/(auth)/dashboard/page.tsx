@@ -62,6 +62,7 @@ export default function AdminDashboardPage() {
           />
           <MetricCard
             title="Total Deposits"
+            subtitle={d?.depositsFiltered ? "Filtered deposits only" : undefined}
             value={formatCurrency(d?.deposits.allTime.amount ?? 0)}
             accent={<ArrowDownToLine className="h-5 w-5 text-white/50" />}
           />
@@ -72,6 +73,7 @@ export default function AdminDashboardPage() {
           />
           <MetricCard
             title="Net Position"
+            subtitle={d?.depositsFiltered ? "Based on filtered deposits" : undefined}
             value={formatCurrency(d?.net ?? 0)}
             accent={<Scale className="h-5 w-5 text-white/50" />}
           />
