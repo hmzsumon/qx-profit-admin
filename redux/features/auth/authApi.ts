@@ -339,10 +339,10 @@ export const authApi = apiSlice.injectEndpoints({
       }),
     }),
 
-    /* ────────── send reset code by email (uses resendVerificationEmail controller) ────────── */
+    /* ────────── send reset code by email ────────── */
     sendResetCode: builder.mutation<{ message: string }, { email: string }>({
       query: (body) => ({
-        url: "/resend-verification-email",
+        url: "/send-reset-code",
         method: "POST",
         body,
       }),
@@ -351,7 +351,7 @@ export const authApi = apiSlice.injectEndpoints({
     /* ────────── verify code (uses verifyOtpForForgotPassword controller) ────────── */
 
     verifyResetCode: builder.mutation<
-      { message: string },
+      { message: string; resetToken: string },
       { email: string; otp: string }
     >({
       query: (body) => ({
@@ -365,7 +365,7 @@ export const authApi = apiSlice.injectEndpoints({
 
     resetForgotPassword: builder.mutation<
       { message: string },
-      { email: string; newPassword: string }
+      { email: string; newPassword: string; resetToken: string }
     >({
       query: (body) => ({
         url: "/reset-forgot-password",

@@ -35,10 +35,22 @@ export default function ResetPasswordPage() {
     }
     const tId = toast.loading("Updating password...");
     try {
-      await resetForgotPassword({ email, newPassword: password }).unwrap();
+      const key = "qx.reset." + email;
+      const resetToken = sessionStorage.getItem(key);
+      if (!resetToken) {
+        toast.error("Verify your email code first.", { id: tId });
+        router.replace("/forgot-password");
+        return;
+      }
+      await resetForgotPassword({ email, newPassword: password, resetToken }).unwrap();
+      sessionStorage.removeItem(key);
       toast.success("Password updated", { id: tId });
       router.push("/register-login");
     } catch (e: any) {
+      if (e?.status === 403) {
+        sessionStorage.removeItem("qx.reset." + email);
+        router.replace("/forgot-password");
+      }
       toast.error(e?.data?.message || "Failed to reset password", { id: tId });
     }
   });

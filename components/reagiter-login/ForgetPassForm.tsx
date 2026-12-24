@@ -78,6 +78,8 @@ const ForgotPasswordForm: React.FC<{ onSuccess?: () => void }> = ({
         email: email.trim().toLowerCase(),
         otp: code,
       }).unwrap();
+      if (!res.resetToken) throw new Error("Verification required");
+      sessionStorage.setItem("qx.reset." + email.trim().toLowerCase(), res.resetToken);
       toast.success(res?.message || "Code verified", { id: tId });
       onSuccess?.();
       // go to reset password with email
