@@ -27,7 +27,12 @@ export const registerSchema = z
       .string()
       .trim()
       .min(6, "Enter a valid phone number (with dial code)"),
-    email: z.string().trim().email("Invalid email address"),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("Use a valid @gmail.com address to register.")
+      .endsWith("@gmail.com", "Use a valid @gmail.com address to register."),
     password: passwordSchema,
     confirmPassword: z.string().min(1, "Confirm your password"),
     partnerCode: z.string().optional().or(z.literal("")),
