@@ -55,11 +55,6 @@ export default function WithdrawSettingsCard() {
     patch({ isActive: v }, v ? "Withdrawals enabled" : "Withdrawals disabled");
   };
 
-  const toggleKyc = (v: boolean) => {
-    set("requireKyc", v);
-    patch({ requireKyc: v }, "Saved");
-  };
-
   const saveAll = () => {
     const presetAmounts = presets
       .map((x) => Number(x))
@@ -181,13 +176,8 @@ export default function WithdrawSettingsCard() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2">
-          <ToggleSwitch
-            title=""
-            checked={!!form.requireKyc}
-            onChange={toggleKyc}
-          />
-          <span className="text-sm text-white/80">
-            Require approved KYC to withdraw
+          <span className="text-sm font-medium text-emerald-300">
+            Approved KYC is required for all withdrawals
           </span>
         </div>
 

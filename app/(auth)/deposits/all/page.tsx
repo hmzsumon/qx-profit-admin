@@ -75,6 +75,7 @@ type Deposit = {
   chain?: string; // e.g. "usdt"
   status: "pending" | "approved" | "rejected";
   isApproved?: boolean;
+  requiresReview?: boolean;
   isExpired?: boolean;
   confirmations?: number;
   isManual?: boolean;
@@ -195,7 +196,7 @@ const AllDepositPage = () => {
               : "rounded-full border border-rose-400/30 bg-rose-400/15 px-2 py-0.5 text-xs text-rose-400"
           }
         >
-          {p.row.status}
+          {p.row.requiresReview ? "Review" : p.row.status}
         </span>
       ),
     },

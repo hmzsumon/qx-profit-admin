@@ -78,7 +78,7 @@ export default function AdminManualDepositPage() {
       toast.success("Preview loaded");
     } catch (err: any) {
       setPreview(null);
-      toast.error(err?.data?.message || "Preview failed");
+      toast.error(err?.data?.error || err?.data?.message || "Preview failed");
     }
   };
 
@@ -96,7 +96,7 @@ export default function AdminManualDepositPage() {
       toast.success(res?.message || "Deposit completed");
       router.push("/deposits/all");
     } catch (err: any) {
-      toast.error(err?.data?.message || "Deposit failed");
+      toast.error(err?.data?.error || err?.data?.message || "Deposit failed");
     }
   };
 

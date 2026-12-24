@@ -36,6 +36,7 @@ type ListResponse = {
 };
 
 type SingleResponse = {
+  canDelete?: boolean;
   deposit: Deposit;
 };
 
@@ -170,6 +171,21 @@ export const depositApi = apiSlice.injectEndpoints({
     }),
 
     /* ────────── GET: single deposit by id ────────── */
+    deleteDeposit: builder.mutation<
+      { success: boolean; depositId: string },
+      { depositId: string; orderId: string; status: string; reason: string }
+    >({
+      query: ({ depositId, ...body }) => ({
+        url: "/admin/deposit/" + encodeURIComponent(depositId),
+        method: "DELETE",
+        body,
+      }),
+      invalidatesTags: (result, _error, { depositId }) =>
+        result?.success
+          ? ["Deposits", { type: "Deposit", id: "LIST" }, { type: "Deposit", id: depositId }]
+          : [],
+    }),
+
     getSingleDepositRequest: builder.query<SingleResponse, string>({
       query: (depositId) => ({
         url: `/deposits/${depositId}`,
@@ -217,6 +233,7 @@ export const {
 
   useGetAllDepositRequestsQuery,
   useGetSingleDepositRequestQuery,
+  useDeleteDepositMutation,
 
   usePreviewManualDepositQuery,
   useLazyPreviewManualDepositQuery,

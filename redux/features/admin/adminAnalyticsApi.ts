@@ -54,10 +54,12 @@ export const adminAnalyticsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getAdminOverview: builder.query<AdminOverview, void>({
       query: () => "/admin/analytics/overview",
+      providesTags: ["Deposits"],
       transformResponse: (r: { data: AdminOverview }) => r.data,
     }),
     getDepositAnalytics: builder.query<DepositAnalytics, RangeArg>({
       query: (arg) => `/admin/analytics/deposits?${qs(arg)}`,
+      providesTags: ["Deposits"],
       transformResponse: (r: { data: DepositAnalytics }) => r.data,
     }),
     getWithdrawAnalytics: builder.query<WithdrawAnalytics, RangeArg>({

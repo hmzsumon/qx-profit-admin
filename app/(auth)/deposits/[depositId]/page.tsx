@@ -1,6 +1,7 @@
 "use client";
 
 /* ────────── imports ────────── */
+import DeleteDepositButton from "./DeleteDepositButton";
 import Card from "@/components/new-ui/Card";
 import { Row } from "@/components/new-ui/DetailsList";
 import CopyToClipboard from "@/lib/CopyToClipboard";
@@ -58,6 +59,7 @@ type Deposit = {
   chain?: string;
   status: "pending" | "approved" | "rejected";
   isApproved?: boolean;
+  requiresReview?: boolean;
   isExpired?: boolean;
   confirmations?: number;
   isManual?: boolean;
@@ -77,8 +79,16 @@ export default function DepositDetailsPage({
   params: { depositId: string };
 }) {
   const { depositId } = params;
-  const { data, isLoading } = useGetSingleDepositRequestQuery(depositId);
-  const deposit = (data?.deposit ?? data) as Deposit | undefined;
+  const { currentData: data, isLoading, isError } = useGetSingleDepositRequestQuery(depositId, { refetchOnMountOrArgChange: true });
+  const deposit = data?.deposit as Deposit | undefined;
+  if (isError || !deposit) {
+    return (
+      <main className="p-6 text-sm text-gray-300">
+        {isLoading ? "Loading deposit…" : "This deposit is unavailable."}
+        <Link className="ml-4 text-emerald-400 underline" href="/deposits/all">All deposits</Link>
+      </main>
+    );
+  }
 
   const {
     amount,
@@ -112,7 +122,7 @@ export default function DepositDetailsPage({
       <div className="mx-auto max-w-5xl px-2 py-4 sm:p-6">
         <Card className="p-0 overflow-hidden">
           {/* ────────── header ────────── */}
-          <div className="border-b border-white/10 p-6 text-center">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 p-6">
             <h2 className="text-xl font-semibold">
               <span
                 className={`mr-2 ${
@@ -127,10 +137,17 @@ export default function DepositDetailsPage({
               </span>
               <span className="text-white/50">Deposit Details</span>
             </h2>
+            {data?.canDelete && deposit.orderId && (
+              <DeleteDepositButton key={deposit._id} depositId={deposit._id}
+                orderId={deposit.orderId} status={deposit.status}
+                customer={deposit.customerId || deposit.name || "Unknown user"}
+                amount={fmtUSD(deposit.amount)} />
+            )}
           </div>
 
           {/* ────────── content ────────── */}
           <div className="p-6">
+            {deposit.requiresReview && <p role="status" className="mb-4 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-200">{deposit.note}</p>}
             <div className="rounded-xl border border-white/10">
               {/* User */}
               <Row label="User name:">
