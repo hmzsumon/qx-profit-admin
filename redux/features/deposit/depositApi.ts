@@ -17,6 +17,13 @@ export type Deposit = {
   chain?: string; // e.g. "usdt"
   status: "pending" | "approved" | "rejected";
   isApproved?: boolean;
+  provider?: "BLOCKBEE" | "BINANCE_PAY";
+  verifiedAt?: string;
+  providerPaymentId?: string;
+  requiresReview?: boolean;
+  reviewApprovedBy?: string;
+  reviewReason?: string;
+  reviewOriginalNote?: string;
   isExpired?: boolean;
   confirmations?: number;
   isManual?: boolean;
@@ -37,6 +44,7 @@ type ListResponse = {
 
 type SingleResponse = {
   canDelete?: boolean;
+  review?: { allowed: boolean; message?: string };
   deposit: Deposit;
 };
 
@@ -171,6 +179,21 @@ export const depositApi = apiSlice.injectEndpoints({
     }),
 
     /* ────────── GET: single deposit by id ────────── */
+    approveHeldDeposit: builder.mutation<
+      { success: boolean; status: string; depositId: string; amount: number },
+      { depositId: string; orderId: string; txId: string; updatedAt: string; reason: string; confirmed: true }
+    >({
+      query: ({ depositId, ...body }) => ({
+        url: "/admin/deposit/" + encodeURIComponent(depositId) + "/approve",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { depositId }) => [
+        "Deposits", "User", "Users", "Wallet", "Transactions",
+        { type: "Deposit", id: "LIST" }, { type: "Deposit", id: depositId },
+      ],
+    }),
+
     deleteDeposit: builder.mutation<
       { success: boolean; depositId: string },
       { depositId: string; orderId: string; status: string; reason: string }
@@ -233,6 +256,7 @@ export const {
 
   useGetAllDepositRequestsQuery,
   useGetSingleDepositRequestQuery,
+  useApproveHeldDepositMutation,
   useDeleteDepositMutation,
 
   usePreviewManualDepositQuery,

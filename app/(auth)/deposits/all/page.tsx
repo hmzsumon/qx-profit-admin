@@ -243,9 +243,12 @@ const AllDepositPage = () => {
   return (
     <main className="min-h-screen bg-[#0B0D12] text-[#E6E6E6]">
       <div className="mx-auto max-w-7xl px-2 py-6 md:p-8">
-        <h2 className="mb-4 text-2xl font-semibold tracking-tight">
-          Deposit accounting
-        </h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold tracking-tight">Deposit accounting</h2>
+          <Link href="/deposits/review" className="rounded-lg border border-amber-300/30 bg-amber-300/5 px-4 py-2 text-sm font-medium text-amber-200 hover:bg-amber-300/10">
+            Needs Review
+          </Link>
+        </div>
 
         {/* ────────── date range + period summary ────────── */}
         <div className="mb-4 space-y-4">

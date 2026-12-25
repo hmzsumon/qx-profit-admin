@@ -1,6 +1,7 @@
 "use client";
 
 /* ────────── imports ────────── */
+import DepositReview from "./DepositReview";
 import DeleteDepositButton from "./DeleteDepositButton";
 import Card from "@/components/new-ui/Card";
 import { Row } from "@/components/new-ui/DetailsList";
@@ -147,7 +148,13 @@ export default function DepositDetailsPage({
 
           {/* ────────── content ────────── */}
           <div className="p-6">
-            {deposit.requiresReview && <p role="status" className="mb-4 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-200">{deposit.note}</p>}
+            {data?.deposit && (data.deposit.requiresReview || data.deposit.reviewApprovedBy) && (
+              <DepositReview
+                key={data.deposit._id + "-" + data.deposit.updatedAt}
+                deposit={data.deposit}
+                review={data.review}
+              />
+            )}
             <div className="rounded-xl border border-white/10">
               {/* User */}
               <Row label="User name:">
