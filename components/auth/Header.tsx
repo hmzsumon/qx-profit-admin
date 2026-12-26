@@ -1,12 +1,23 @@
 "use client";
 
 import { useGetAdminNotificationsQuery } from "@/redux/features/admin/adminNotificationApi";
-import { Bell, CircleUserRound, Menu, X } from "lucide-react";
+import { Bell, CircleUserRound, Menu, X, ShieldAlert } from "lucide-react";
+import Link from "next/link";
+import { apiSlice } from "@/redux/features/api/apiSlice";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import CapitaliseLogo from "../branding/CapitaliseLogo";
 import NotificationDrawer from "./NotificationDrawer";
 import UserMenu from "./UserMenu";
+
+const security = apiSlice.injectEndpoints({
+  endpoints: build => ({
+    recentSecurityAlerts: build.query<{count:number},void>({
+      query: () => "/admin/security-logs?recent=1",
+      keepUnusedDataFor: 0,
+    }),
+  }),
+});
 
 /** Props DashboardLayout */
 type Props = {
@@ -26,6 +37,9 @@ export default function Header({ open, onToggle }: Props) {
     skip: !user?._id,
   });
   const unreadCount = notifData?.notifications?.length ?? 0;
+  const {data: alerts} = security.useRecentSecurityAlertsQuery(undefined, {
+    pollingInterval: 30000, skip: user?.role !== "admin",
+  });
 
   // ESC দিয়ে যে কোনো ওভারলে/পপওভার বন্ধ
   useEffect(() => {
@@ -86,6 +100,13 @@ export default function Header({ open, onToggle }: Props) {
 
         {/* Right actions */}
         <div className="flex items-center gap-1 sm:gap-2">
+          {!!alerts?.count && (
+            <Link href="/security-logs?recent=1" title="Security alerts in the last 24 hours"
+              aria-label={alerts.count+" security alerts in the last 24 hours"}
+              className="flex items-center gap-1 rounded-lg bg-amber-400/10 p-2 text-xs text-amber-300">
+              <ShieldAlert size={18}/>{alerts.count>99?"99+":alerts.count}
+            </Link>
+          )}
           {/* ব্যাল্যান্স (ডেস্কটপে দেখাবে) */}
 
           {/* নোটিফিকেশন : সব স্ক্রিনে */}

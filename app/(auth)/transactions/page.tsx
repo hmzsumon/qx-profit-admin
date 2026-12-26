@@ -3,6 +3,9 @@
 import { useGetAdminTransactionsQuery } from "@/redux/features/admin/adminUsersApi";
 import Link from "next/link";
 import { useState } from "react";
+import DeleteHistory from "./DeleteHistory";
+import {apiSlice} from "@/redux/features/api/apiSlice";
+import {useDispatch} from "react-redux";
 
 const fmtCurrency = (n?: number) =>
   Number(n ?? 0).toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -12,6 +15,7 @@ const fmtDate = (s?: string) =>
         month: "short",
         day: "numeric",
         year: "numeric",
+        timeZone: "Asia/Dhaka",
         hour: "2-digit",
         minute: "2-digit",
       })
@@ -25,7 +29,9 @@ export default function AllTransactionsPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
-  const { data, isFetching } = useGetAdminTransactionsQuery({
+  const [selected,setSelected]=useState<string[]>([]);
+  const dispatch=useDispatch();
+  const { currentData:data, isFetching } = useGetAdminTransactionsQuery({
     page,
     limit: 30,
     search: search || undefined,
@@ -39,6 +45,9 @@ export default function AllTransactionsPage() {
   const rows = data?.transactions ?? [];
   const types = data?.types ?? [];
   const pg = data?.pagination;
+  function toggle(ids:string[],checked:boolean){
+    setSelected(prev=>checked?Array.from(new Set([...prev,...ids])):prev.filter(id=>!ids.includes(id)));
+  }
 
   return (
     <main className="min-h-screen bg-[#0B0D12] text-[#E6E6E6]">
@@ -103,11 +112,18 @@ export default function AllTransactionsPage() {
           />
         </div>
 
+        <DeleteHistory ids={selected} clear={()=>setSelected([])} refresh={()=>{
+          setPage(1);
+          dispatch(apiSlice.util.invalidateTags(["Transactions","AdminUsers"]));
+        }}/>
         <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0E1014]">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="bg-white/[0.03] text-white/50">
               <tr>
-                <th className="px-3 py-2.5">Date</th>
+                <th className="px-3"><input type="checkbox" aria-label="Select this page" disabled={!rows.length}
+                  checked={!!rows.length&&rows.every(t=>selected.includes(t._id))}
+                  onChange={e=>toggle(rows.map(t=>t._id),e.target.checked)}/></th>
+                <th className="px-3 py-2.5">Date (Dhaka)</th>
                 <th>User</th>
                 <th>Type</th>
                 <th>Purpose</th>
@@ -118,22 +134,25 @@ export default function AllTransactionsPage() {
             <tbody>
               {isFetching && rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-6 text-center text-white/50">
+                  <td colSpan={7} className="px-3 py-6 text-center text-white/50">
                     Loading…
                   </td>
                 </tr>
               )}
               {!isFetching && rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-6 text-center text-white/50">
+                  <td colSpan={7} className="px-3 py-6 text-center text-white/50">
                     No transactions.
                   </td>
                 </tr>
               )}
               {rows.map((t) => (
                 <tr key={t._id} className="border-t border-white/10">
+                  <td className="px-3"><input type="checkbox" aria-label={"Select transaction "+t._id}
+                    checked={selected.includes(t._id)} onChange={e=>toggle([t._id],e.target.checked)}/></td>
                   <td className="px-3 py-2.5 text-white/70">
                     {fmtDate(t.createdAt)}
+                    <span className="block text-xs text-white/50">#{t.unique_id}</span>
                   </td>
                   <td>
                     <Link

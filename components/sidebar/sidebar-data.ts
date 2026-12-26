@@ -10,6 +10,7 @@ import {
   Megaphone,
   MessageSquare,
   Settings,
+  ShieldCheck,
   SquareGanttChart,
   TrendingUp,
   Upload,
@@ -129,6 +130,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: LifeBuoy,
     href: "/support",
   },
+  { key: "security-logs", label: "Security Logs", icon: ShieldCheck, href: "/security-logs" },
   { key: "kyc", label: "KYC Requests", icon: MessageSquare, href: "/kyc" },
 ];
 

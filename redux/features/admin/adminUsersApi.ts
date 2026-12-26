@@ -271,6 +271,7 @@ export const adminUsersApi = apiSlice.injectEndpoints({
         to?: string;
       }
     >({
+      providesTags: ["Transactions"],
       query: (q) => {
         const params = new URLSearchParams();
         Object.entries(q).forEach(([k, v]) => {
@@ -296,6 +297,7 @@ export const adminUsersApi = apiSlice.injectEndpoints({
         isCashOut?: "true" | "false";
       }
     >({
+      providesTags: ["Transactions"],
       query: ({ id, ...q }) => {
         const params = new URLSearchParams();
         if (q.page) params.set("page", String(q.page));
